@@ -1,26 +1,34 @@
 #include "ExamplePlugin.hpp"
 
-QWidget& ExamplePlugin::widget() {
-    return mWidget;
+#include "ExamplePluginWidget.hpp"
+#include "PluginManifest.hpp"
+
+ExamplePlugin::ExamplePlugin() = default;
+ExamplePlugin::~ExamplePlugin() = default;
+
+// Edit PluginManifest.hpp instead of this
+QVariantMap ExamplePlugin::manifest() const {
+    return {
+        { "id", PluginManifest::ID },
+        { "title", PluginManifest::TITLE },
+        { "author", PluginManifest::AUTHOR },
+        { "version", PluginManifest::VERSION },
+        { "description", PluginManifest::DESCRIPTION },
+        { "website", PluginManifest::WEBSITE },
+        { "toolkitVersionMin", PluginManifest::TOOLKIT_VERSION_MIN },
+        { "icon", PluginManifest::ICON },
+    };
 }
 
-// The title of the plugin's tab
-QString ExamplePlugin::name() const {
-    return "Example Plugin";
+QWidget* ExamplePlugin::start() {
+    mWidget = std::make_unique<ExamplePluginWidget>();
+    return mWidget.get();
 }
 
-// Not used yet. The toolkit finds updates by the tag of the latest GitHub release.
-int ExamplePlugin::version() const {
-    return 1;
+void ExamplePlugin::tabOpened() {
+    mWidget->updateRocketLeaguePath();
 }
 
-// The toolkit does not call these four yet. Until it does, set things up in the constructor of
-// the plugin or its widget, and clean up in the destructor.
-
-void ExamplePlugin::initialize() {}
-
-void ExamplePlugin::start() {}
-
-void ExamplePlugin::stop() {}
-
-void ExamplePlugin::shutdown() {}
+void ExamplePlugin::stop() {
+    mWidget.reset();
+}

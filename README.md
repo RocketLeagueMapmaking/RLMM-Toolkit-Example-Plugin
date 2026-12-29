@@ -11,7 +11,8 @@ It does nothing useful, but it has short examples of things that plugins often n
 - icons on buttons
 - writing to the log
 
-They are all in `ExamplePluginWidget.cpp`. `ExamplePlugin.cpp` is what the toolkit loads.
+They are all in `ExamplePluginWidget.cpp`. `PluginManifest.hpp` has the plugin's name, author and so on, and
+`ExamplePlugin.cpp` is what the toolkit loads.
 
 ## Create your repository
 
@@ -34,10 +35,22 @@ They are all in `ExamplePluginWidget.cpp`. `ExamplePlugin.cpp` is what the toolk
    git grep -l ExamplePlugin | xargs sed -b -i "s/ExamplePlugin/$NAME/g"
    ```
 
-2. Change the title of the tab in `name()`.
+2. Fill in `include/PluginManifest.hpp`. The version is not up to you: the build takes it from the release's tag.
 3. Replace the examples and this file.
 
 Do not change `RLMMInterface.hpp`. It has to match the one in RLMM Toolkit.
+
+## How the toolkit runs a plugin
+
+| Step | What the plugin does |
+|---|---|
+| The plugin is created | Nothing yet, because the toolkit may still turn it away |
+| `manifest()` | Returns what is in `PluginManifest.hpp`. The toolkit disables plugins with the ID of another one, and those that need a newer toolkit |
+| `start()` | Creates the content of its tab |
+| `tabOpened()` | Optional: looks for changes, every time the user opens the tab |
+| `stop()` | Ends its threads and deletes the content of its tab, before it is uninstalled or reloaded, or the toolkit closes |
+
+All of them are called on the UI thread, so anything slow in them freezes the toolkit.
 
 ## Look
 
@@ -55,7 +68,7 @@ The toolkit has one log for itself and all plugins, which **File > View Log** sh
 Use Qt's own logging with a category for your plugin, from any thread. There is nothing to set up:
 
 ```cpp
-Q_LOGGING_CATEGORY(pluginLog, "ExamplePlugin")
+Q_LOGGING_CATEGORY(pluginLog, PluginManifest::ID)
 
 qCInfo(pluginLog) << "Imported" << count << "meshes";
 qCWarning(pluginLog) << "Skipped a mesh without materials:" << name;

@@ -18,11 +18,11 @@ public:
     explicit ExamplePluginWidget(QWidget* parent = nullptr);
     ~ExamplePluginWidget();
 
+    // Users can change it on the toolkit's Home tab at any time
+    void updateRocketLeaguePath();
+
 signals:
     void workProgressed(int percent);
-
-protected:
-    void showEvent(QShowEvent* event) override;
 
 private:
     QGroupBox* createButtonExample();

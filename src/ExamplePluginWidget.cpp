@@ -1,4 +1,5 @@
 #include "ExamplePluginWidget.hpp"
+#include "PluginManifest.hpp"
 
 #include <QDesktopServices>
 #include <QDir>
@@ -18,11 +19,10 @@ namespace {
 //   qCWarning(pluginLog)    something went wrong, but the plugin can go on
 //   qCCritical(pluginLog)   something failed
 //   qCDebug(pluginLog)      not in the log, only in the console or the debugger
-Q_LOGGING_CATEGORY(pluginLog, "ExamplePlugin")
+Q_LOGGING_CATEGORY(pluginLog, PluginManifest::ID)
 
-// Other plugins have settings too, so the second name has to be unique.
 QSettings settings() {
-    return QSettings("RLMM", "ExamplePlugin");
+    return QSettings("RLMM", PluginManifest::ID);
 }
 
 // The folder that has TAGame in it. Users set it on the toolkit's Home tab, until then it is empty.
@@ -135,10 +135,8 @@ QGroupBox* ExamplePluginWidget::createRocketLeagueExample() {
     return box;
 }
 
-// The path can change while the plugin is loaded, so read it whenever the plugin's tab is opened.
-void ExamplePluginWidget::showEvent(QShowEvent* event) {
-    QWidget::showEvent(event);
-
+// The plugin calls this whenever its tab is opened.
+void ExamplePluginWidget::updateRocketLeaguePath() {
     const QString path = rocketLeaguePath();
     mGameButton.setEnabled(!path.isEmpty());
     mGameLabel.setText(path.isEmpty() ? "Set the Rocket League File Path on the Home tab first" : QDir::toNativeSeparators(path));
