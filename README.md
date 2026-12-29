@@ -25,6 +25,14 @@ They are all in `ExamplePluginWidget.cpp`. `ExamplePlugin.cpp` is what the toolk
 
 Do not change `RLMMInterface.hpp`. It has to match the one in RLMM Toolkit.
 
+## Look
+
+The toolkit styles the standard Qt widgets of all plugins, so yours looks right without any work:
+
+- Put related widgets in a `QGroupBox`. It becomes a card with a title.
+- Call `setDefault(true)` on the main button to make it green.
+- Leave out colors and style sheets. They replace the toolkit's look instead of adding to it.
+
 ## Build
 
 With Docker in Windows containers mode, in PowerShell:

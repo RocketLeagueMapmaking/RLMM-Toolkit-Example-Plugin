@@ -94,6 +94,7 @@ void ExamplePluginWidget::onChooseFileClicked() {
 
 QGroupBox* ExamplePluginWidget::createWorkerExample() {
     mWorkButton.setText("Start");
+    mWorkButton.setDefault(true);    // The toolkit makes the main button green
     connect(&mWorkButton, &QPushButton::clicked, this, &ExamplePluginWidget::onStartWorkClicked);
     connect(this, &ExamplePluginWidget::workProgressed, &mWorkProgress, &QProgressBar::setValue);
 
