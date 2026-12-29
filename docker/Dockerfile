@@ -45,13 +45,12 @@ RUN curl -fSL -o C:\cmake.zip https://github.com/Kitware/CMake/releases/download
  && setx /M PATH "%PATH%;C:\cmake\bin"
 
 ENV CMAKE_PREFIX_PATH=${QT_ROOT_DIR}
-ENV PLUGIN_VERSION=0.0.0-dev
 
 # Builds in a copy inside the container, because writing MSVC's .pdb files can fail on mounted
 # folders. Robocopy's codes below 8 are successes.
 WORKDIR C:\plugin
 CMD robocopy C:\src C:\plugin /MIR /XD .git build dist /NFL /NDL /NJH /NJS `
   & (if errorlevel 8 exit 1) `
-  & cmake -B build -DPLUGIN_VERSION=%PLUGIN_VERSION% `
+  & cmake -B build `
  && cmake --build build --config Release --parallel `
  && cmake --install build --config Release --prefix C:\src\dist

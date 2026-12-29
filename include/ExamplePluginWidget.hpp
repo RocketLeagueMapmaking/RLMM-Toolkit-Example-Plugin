@@ -21,10 +21,14 @@ public:
 signals:
     void workProgressed(int percent);
 
+protected:
+    void showEvent(QShowEvent* event) override;
+
 private:
     QGroupBox* createButtonExample();
     QGroupBox* createSettingExample();
     QGroupBox* createFileExample();
+    QGroupBox* createRocketLeagueExample();
     QGroupBox* createWorkerExample();
 
     void onChooseFileClicked();
@@ -40,6 +44,10 @@ private:
     // File
     QPushButton mFileButton;
     QLabel mFileLabel;
+
+    // Rocket League
+    QPushButton mGameButton;
+    QLabel mGameLabel;
 
     // Work in the background
     QPushButton mWorkButton;

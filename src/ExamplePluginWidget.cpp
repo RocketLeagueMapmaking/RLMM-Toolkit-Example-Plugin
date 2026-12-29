@@ -1,9 +1,11 @@
 #include "ExamplePluginWidget.hpp"
 
+#include <QDesktopServices>
 #include <QDir>
 #include <QFileDialog>
 #include <QHBoxLayout>
 #include <QSettings>
+#include <QUrl>
 #include <QVBoxLayout>
 
 namespace {
@@ -13,17 +15,21 @@ QSettings settings() {
     return QSettings("RLMM", "ExamplePlugin");
 }
 
+// The folder that has TAGame in it. Users set it on the toolkit's Home tab, until then it is empty.
+QString rocketLeaguePath() {
+    return QSettings("RLMM", "RLMMToolkit").value("rocketLeaguePath").toString();
+}
+
 }
 
 ExamplePluginWidget::ExamplePluginWidget(QWidget* parent) :
     QWidget(parent)
 {
     auto* layout = new QVBoxLayout(this);
-    // PLUGIN_VERSION is set by CMakeLists.txt. In a release, it is the tag.
-    layout->addWidget(new QLabel(QString("Version %1").arg(PLUGIN_VERSION)));
     layout->addWidget(createButtonExample());
     layout->addWidget(createSettingExample());
     layout->addWidget(createFileExample());
+    layout->addWidget(createRocketLeagueExample());
     layout->addWidget(createWorkerExample());
     layout->addStretch();
 }
@@ -88,6 +94,30 @@ void ExamplePluginWidget::onChooseFileClicked() {
         return;    // Canceled
     }
     mFileLabel.setText(QDir::toNativeSeparators(path));
+}
+
+// ---------- example: use the path of Rocket League ----------
+
+QGroupBox* ExamplePluginWidget::createRocketLeagueExample() {
+    mGameButton.setText("Open CookedPCConsole");
+    connect(&mGameButton, &QPushButton::clicked, this, []() {
+        QDesktopServices::openUrl(QUrl::fromLocalFile(rocketLeaguePath() + "/TAGame/CookedPCConsole"));
+        });
+
+    auto* box = new QGroupBox("Rocket League");
+    auto* layout = new QHBoxLayout(box);
+    layout->addWidget(&mGameButton);
+    layout->addWidget(&mGameLabel, 1);
+    return box;
+}
+
+// The path can change while the plugin is loaded, so read it whenever the plugin's tab is opened.
+void ExamplePluginWidget::showEvent(QShowEvent* event) {
+    QWidget::showEvent(event);
+
+    const QString path = rocketLeaguePath();
+    mGameButton.setEnabled(!path.isEmpty());
+    mGameLabel.setText(path.isEmpty() ? "Set the Rocket League File Path on the Home tab first" : QDir::toNativeSeparators(path));
 }
 
 // ---------- example: work in the background ----------

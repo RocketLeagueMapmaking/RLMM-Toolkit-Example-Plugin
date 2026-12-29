@@ -6,6 +6,7 @@ It does nothing useful, but it has short examples of things that plugins often n
 - a button
 - a setting that is remembered
 - choosing a file
+- the path of Rocket League, which users set on the toolkit's Home tab
 - work in the background
 
 They are all in `ExamplePluginWidget.cpp`. `ExamplePlugin.cpp` is what the toolkit loads.
