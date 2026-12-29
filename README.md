@@ -10,6 +10,17 @@ It does nothing useful, but it has short examples of things that plugins often n
 
 They are all in `ExamplePluginWidget.cpp`. `ExamplePlugin.cpp` is what the toolkit loads.
 
+## Create your repository
+
+1. Click **Use this template** at the top of this page on GitHub, then **Create a new repository**.
+2. Choose an owner, and give the repository the name of your plugin.
+3. Make it public. The toolkit cannot see the releases of private repositories.
+4. Click **Create repository from template**, and clone your new repository:
+
+   ```bash
+   git clone https://github.com/your-name/your-plugin
+   ```
+
 ## Make it yours
 
 1. Rename everything. In Git Bash, with your plugin's name in the first line (letters and digits only):
