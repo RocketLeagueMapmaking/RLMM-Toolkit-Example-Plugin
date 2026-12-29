@@ -9,6 +9,7 @@ It does nothing useful, but it has short examples of things that plugins often n
 - the path of Rocket League, which users set on the toolkit's Home tab
 - work in the background
 - icons on buttons
+- writing to the log
 
 They are all in `ExamplePluginWidget.cpp`. `ExamplePlugin.cpp` is what the toolkit loads.
 
@@ -47,6 +48,23 @@ The toolkit styles the standard Qt widgets of all plugins, so yours looks right 
 - Use the toolkit's [icons](https://oclero.github.io/qlementine-icons) with `toolkitIcon("action/trash")`
   from `ExamplePluginWidget.cpp`. They get the right color in both themes, and need no files in your plugin.
 - Leave out colors and style sheets. They replace the toolkit's look instead of adding to it.
+
+## Log
+
+The toolkit has one log for itself and all plugins, which **File > View Log** shows while it is written.
+Use Qt's own logging with a category for your plugin, from any thread. There is nothing to set up:
+
+```cpp
+Q_LOGGING_CATEGORY(pluginLog, "ExamplePlugin")
+
+qCInfo(pluginLog) << "Imported" << count << "meshes";
+qCWarning(pluginLog) << "Skipped a mesh without materials:" << name;
+```
+
+Log events and errors, not every step. `qCDebug` is for those: it is not in the log, but you see it in
+the debugger.
+
+The log is `%LOCALAPPDATA%\RLMMToolkit\output.log`, and `output_prev.log` is the one of the previous session.
 
 ## Build
 

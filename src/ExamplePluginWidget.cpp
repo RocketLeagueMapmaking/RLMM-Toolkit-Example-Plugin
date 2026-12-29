@@ -5,11 +5,20 @@
 #include <QFileDialog>
 #include <QHBoxLayout>
 #include <QIcon>
+#include <QLoggingCategory>
 #include <QSettings>
 #include <QUrl>
 #include <QVBoxLayout>
 
 namespace {
+
+// What is logged with this is in the toolkit's log (File > View Log), with this name in front of it:
+//
+//   qCInfo(pluginLog)       something that is worth knowing afterwards
+//   qCWarning(pluginLog)    something went wrong, but the plugin can go on
+//   qCCritical(pluginLog)   something failed
+//   qCDebug(pluginLog)      not in the log, only in the console or the debugger
+Q_LOGGING_CATEGORY(pluginLog, "ExamplePlugin")
 
 // Other plugins have settings too, so the second name has to be unique.
 QSettings settings() {
@@ -58,6 +67,7 @@ QGroupBox* ExamplePluginWidget::createButtonExample() {
     connect(&mCountButton, &QPushButton::clicked, this, [this]() {
         ++mCount;
         mCountButton.setText(QString("Clicks: %1").arg(mCount));
+        qCInfo(pluginLog) << "The button was clicked, clicks:" << mCount;
         });
 
     auto* box = new QGroupBox("Button");
@@ -103,6 +113,7 @@ void ExamplePluginWidget::onChooseFileClicked() {
         return;    // Canceled
     }
     mFileLabel.setText(QDir::toNativeSeparators(path));
+    qCInfo(pluginLog).noquote() << "Chose" << QDir::toNativeSeparators(path);
 }
 
 // ---------- example: use the path of Rocket League ----------
@@ -111,7 +122,10 @@ QGroupBox* ExamplePluginWidget::createRocketLeagueExample() {
     mGameButton.setText("Open CookedPCConsole");
     mGameButton.setIcon(toolkitIcon("action/external-link"));
     connect(&mGameButton, &QPushButton::clicked, this, []() {
-        QDesktopServices::openUrl(QUrl::fromLocalFile(rocketLeaguePath() + "/TAGame/CookedPCConsole"));
+        const QString folder = rocketLeaguePath() + "/TAGame/CookedPCConsole";
+        if (!QDir(folder).exists() || !QDesktopServices::openUrl(QUrl::fromLocalFile(folder))) {
+            qCWarning(pluginLog).noquote() << "Could not open" << QDir::toNativeSeparators(folder);
+        }
         });
 
     auto* box = new QGroupBox("Rocket League");
@@ -152,13 +166,17 @@ void ExamplePluginWidget::onStartWorkClicked() {
 
     mWorker.reset(QThread::create([this]() {
         // Do not touch widgets in here. Emit signals instead, Qt delivers them to the UI thread.
+        // Logging is fine from any thread.
+        qCInfo(pluginLog) << "Work started";
         for (int percent = 0; percent <= 100; percent += 5) {
             if (QThread::currentThread()->isInterruptionRequested()) {
+                qCWarning(pluginLog) << "Work was canceled at" << percent << "percent";
                 return;
             }
             QThread::msleep(100);    // Your work goes here
             emit workProgressed(percent);
         }
+        qCInfo(pluginLog) << "Work finished";
         }));
     connect(mWorker.get(), &QThread::finished, this, [this]() {
         mWorkButton.setEnabled(true);
