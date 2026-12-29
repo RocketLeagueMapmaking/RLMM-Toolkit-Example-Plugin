@@ -34,37 +34,23 @@ jobs:
             echo "version=${GITHUB_REF_NAME#v}" >> $GITHUB_OUTPUT
           fi
 
-      - name: Set up MSBuild
-        uses: microsoft/setup-msbuild@v3
-
       - name: Build
         shell: pwsh
+        env:
+          CMAKE_PREFIX_PATH: ${{ env.QT_ROOT_DIR }}
         run: |
-          $sln = Get-ChildItem -Filter *.slnx | Select-Object -First 1
-          msbuild $sln.FullName `
-            /p:Configuration=Release `
-            /p:Platform=x64 `
-            /p:AppVersion=${{ steps.ver.outputs.version }} `
-            /p:QtInstall=$env:QT_ROOT_DIR `
-            /m
-          Add-Content -Path $env:GITHUB_ENV -Value "PLUGIN_NAME=$($sln.BaseName)"
-
-      - name: Deploy
-        shell: pwsh
-        run: |
-          Write-Host "Plugin name: $env:PLUGIN_NAME"
-          mkdir dist
-          Copy-Item x64/Release/$env:PLUGIN_NAME.dll dist/
+          cmake -B build -DPLUGIN_VERSION=${{ steps.ver.outputs.version }}
+          cmake --build build --config Release --parallel
+          cmake --install build --config Release --prefix dist
 
       - name: Zip
         shell: pwsh
-        run: |
-          Compress-Archive dist/* $env:PLUGIN_NAME-${{ steps.ver.outputs.version }}.zip
+        run: Compress-Archive dist/* ExamplePlugin-${{ steps.ver.outputs.version }}.zip
 
       - uses: actions/upload-artifact@v6
         with:
           name: zip
-          path: ${{ env.PLUGIN_NAME }}-*.zip
+          path: ExamplePlugin-*.zip
           if-no-files-found: error
 
 
