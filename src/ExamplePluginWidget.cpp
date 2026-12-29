@@ -4,6 +4,7 @@
 #include <QDir>
 #include <QFileDialog>
 #include <QHBoxLayout>
+#include <QIcon>
 #include <QSettings>
 #include <QUrl>
 #include <QVBoxLayout>
@@ -18,6 +19,13 @@ QSettings settings() {
 // The folder that has TAGame in it. Users set it on the toolkit's Home tab, until then it is empty.
 QString rocketLeaguePath() {
     return QSettings("RLMM", "RLMMToolkit").value("rocketLeaguePath").toString();
+}
+
+// The toolkit comes with these icons: https://oclero.github.io/qlementine-icons (the 16 px ones)
+QIcon toolkitIcon(const QString& name) {
+    QIcon icon(":/qlementine/icons/16/" + name + ".svg");
+    icon.setIsMask(true);    // The toolkit gives it the color of the text next to it
+    return icon;
 }
 
 }
@@ -78,6 +86,7 @@ QGroupBox* ExamplePluginWidget::createSettingExample() {
 
 QGroupBox* ExamplePluginWidget::createFileExample() {
     mFileButton.setText("Choose a map...");
+    mFileButton.setIcon(toolkitIcon("file/folder-open"));
     mFileLabel.setText("No file chosen");
     connect(&mFileButton, &QPushButton::clicked, this, &ExamplePluginWidget::onChooseFileClicked);
 
@@ -100,6 +109,7 @@ void ExamplePluginWidget::onChooseFileClicked() {
 
 QGroupBox* ExamplePluginWidget::createRocketLeagueExample() {
     mGameButton.setText("Open CookedPCConsole");
+    mGameButton.setIcon(toolkitIcon("action/external-link"));
     connect(&mGameButton, &QPushButton::clicked, this, []() {
         QDesktopServices::openUrl(QUrl::fromLocalFile(rocketLeaguePath() + "/TAGame/CookedPCConsole"));
         });
@@ -124,6 +134,7 @@ void ExamplePluginWidget::showEvent(QShowEvent* event) {
 
 QGroupBox* ExamplePluginWidget::createWorkerExample() {
     mWorkButton.setText("Start");
+    mWorkButton.setIcon(toolkitIcon("media/play"));
     mWorkButton.setDefault(true);    // The toolkit makes the main button green
     connect(&mWorkButton, &QPushButton::clicked, this, &ExamplePluginWidget::onStartWorkClicked);
     connect(this, &ExamplePluginWidget::workProgressed, &mWorkProgress, &QProgressBar::setValue);

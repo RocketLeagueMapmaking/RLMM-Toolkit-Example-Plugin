@@ -8,6 +8,7 @@ It does nothing useful, but it has short examples of things that plugins often n
 - choosing a file
 - the path of Rocket League, which users set on the toolkit's Home tab
 - work in the background
+- icons on buttons
 
 They are all in `ExamplePluginWidget.cpp`. `ExamplePlugin.cpp` is what the toolkit loads.
 
@@ -43,6 +44,8 @@ The toolkit styles the standard Qt widgets of all plugins, so yours looks right 
 
 - Put related widgets in a `QGroupBox`. It becomes a card with a title.
 - Call `setDefault(true)` on the main button to make it green.
+- Use the toolkit's [icons](https://oclero.github.io/qlementine-icons) with `toolkitIcon("action/trash")`
+  from `ExamplePluginWidget.cpp`. They get the right color in both themes, and need no files in your plugin.
 - Leave out colors and style sheets. They replace the toolkit's look instead of adding to it.
 
 ## Build
