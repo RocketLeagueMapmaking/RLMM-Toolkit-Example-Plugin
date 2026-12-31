@@ -6,7 +6,7 @@ It does nothing useful, but it has short examples of things that plugins often n
 - a button
 - a setting that is remembered
 - choosing a file
-- the path of Rocket League, which users set on the toolkit's Home tab
+- the path of Rocket League, which users set on the toolkit's Home tab. `ToolkitPaths.hpp` also has those of UDK and Blender
 - work in the background
 - icons on buttons
 - writing to the log

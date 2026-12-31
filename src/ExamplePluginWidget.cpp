@@ -1,5 +1,6 @@
 #include "ExamplePluginWidget.hpp"
 #include "PluginManifest.hpp"
+#include "ToolkitPaths.hpp"
 
 #include <QDesktopServices>
 #include <QDir>
@@ -23,11 +24,6 @@ Q_LOGGING_CATEGORY(pluginLog, PluginManifest::ID)
 
 QSettings settings() {
     return QSettings("RLMM", PluginManifest::ID);
-}
-
-// The folder that has TAGame in it. Users set it on the toolkit's Home tab, until then it is empty.
-QString rocketLeaguePath() {
-    return QSettings("RLMM", "RLMMToolkit").value("rocketLeaguePath").toString();
 }
 
 // The toolkit comes with these icons: https://oclero.github.io/qlementine-icons (the 16 px ones)
@@ -122,7 +118,7 @@ QGroupBox* ExamplePluginWidget::createRocketLeagueExample() {
     mGameButton.setText("Open CookedPCConsole");
     mGameButton.setIcon(toolkitIcon("action/external-link"));
     connect(&mGameButton, &QPushButton::clicked, this, []() {
-        const QString folder = rocketLeaguePath() + "/TAGame/CookedPCConsole";
+        const QString folder = ToolkitPaths::read(ToolkitPaths::ROCKET_LEAGUE) + "/TAGame/CookedPCConsole";
         if (!QDir(folder).exists() || !QDesktopServices::openUrl(QUrl::fromLocalFile(folder))) {
             qCWarning(pluginLog).noquote() << "Could not open" << QDir::toNativeSeparators(folder);
         }
@@ -137,7 +133,7 @@ QGroupBox* ExamplePluginWidget::createRocketLeagueExample() {
 
 // The plugin calls this whenever its tab is opened.
 void ExamplePluginWidget::updateRocketLeaguePath() {
-    const QString path = rocketLeaguePath();
+    const QString path = ToolkitPaths::read(ToolkitPaths::ROCKET_LEAGUE);
     mGameButton.setEnabled(!path.isEmpty());
     mGameLabel.setText(path.isEmpty() ? "Set the Rocket League File Path on the Home tab first" : QDir::toNativeSeparators(path));
 }

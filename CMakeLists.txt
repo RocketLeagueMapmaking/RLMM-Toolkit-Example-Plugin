@@ -16,6 +16,7 @@ add_library(ExamplePlugin MODULE
     include/ExamplePluginWidget.hpp
     include/PluginManifest.hpp
     include/RLMMInterface.hpp
+    include/ToolkitPaths.hpp
     src/ExamplePlugin.cpp
     src/ExamplePluginWidget.cpp
 )
